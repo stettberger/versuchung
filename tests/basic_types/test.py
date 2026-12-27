@@ -22,10 +22,18 @@ class BasicTypesTest(Experiment):
 if __name__ == "__main__":
     import sys
     import shutil
+    from unittest.mock import patch
     t = BasicTypesTest()
     dirname = t(["--bool", "no"])
 
     assert BasicTypesTest(dirname).bool.value == t.bool.value
 
     shutil.rmtree(dirname)
+
+    # Support both the full command line and an options-only list.
+    with patch.object(sys, "argv", ["../example.py", "--bool=no", "--dummy"]):
+        BasicTypesTest()(sys.argv)
+        assert sys.argv == ["../example.py", "--bool=no", "--dummy"]
+        BasicTypesTest().execute(sys.argv[1:])
+
     print("success")
