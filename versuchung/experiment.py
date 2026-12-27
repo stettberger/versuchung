@@ -203,7 +203,7 @@ class Experiment(Type, InputParameter):
 
 
     def __setup_parser(self):
-        self.__parser = ArgumentParser("%prog <options>")
+        self.__parser = ArgumentParser()
         self.__parser.add_argument('-d', '--base-dir',
                                    dest='base_dir', action='store',
                                    help="Directory which is used for storing the experiment data",
@@ -231,17 +231,17 @@ class Experiment(Type, InputParameter):
     def execute(self, args = [], **kwargs):
         """Calling this method will execute the experiment
 
-        :param args: The command line arguments, normally ``sys.argv``
+        :param args: The command line arguments, normally ``sys.argv[1:]``
         :type args: list.
 
         :kwargs: The keyword arguments can be used to overwrite the
           default values of the experiment, without assembling a command
           line.
 
-        The normal mode of operation is to give ``sys.argv`` as
-        argument:
+        Pass the options without the program name. Passing ``sys.argv``
+        itself is also supported for compatibility with older scripts:
 
-        >>> experiment.execute(sys.argv)
+        >>> experiment.execute(sys.argv[1:])
 
         But with keyword arguments the following two expression result
         in the same result set:
@@ -261,6 +261,8 @@ class Experiment(Type, InputParameter):
 
         # Set up the argument parsing
         self.__setup_parser()
+        if args is sys.argv:
+            args = args[1:]
         opts = self.__parser.parse_args(args)
         setup_logging(opts.verbose)
 
@@ -306,7 +308,7 @@ class Experiment(Type, InputParameter):
     """A experiment can also executed by calling it, :attr:`execute`
     will be called.
 
-    >>> experiment(sys.argv)"""
+    >>> experiment(sys.argv[1:])"""
 
     def suspend_python(self):
         """Suspend the running python process. Give the control back
